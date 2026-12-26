@@ -38,10 +38,10 @@ struct StorageSettingsView: View {
             Button(L("在访达中打开数据文件夹")) { state.showDataDirectory() }
             Divider()
             HStack {
-                Button(L("清空普通历史…"), role: .destructive) { clearRequest = ClearHistoryRequest(includeFavorites: false) }
+                Button(L("清空普通历史…"), role: .destructive) { clearRequest = ClearHistoryRequest(includePinned: false) }
                     .disabled(!state.isReady || state.entries.allSatisfy(\.isProtected))
-                Button(L("清空全部历史…"), role: .destructive) { clearRequest = ClearHistoryRequest(includeFavorites: true) }
-                    .disabled(!state.isReady || state.entries.isEmpty)
+                Button(L("清空未收藏记录…"), role: .destructive) { clearRequest = ClearHistoryRequest(includePinned: true) }
+                    .disabled(!state.isReady || state.entries.allSatisfy(\.isFavorite))
             }
             Text(L("只清理 Paste 的记录与图片副本，不删除用户原文件。")).font(.footnote).foregroundStyle(.secondary)
         }
@@ -51,7 +51,7 @@ struct StorageSettingsView: View {
         // make AppKit dismiss competing sheets during the same SwiftUI update.
         .alert(clearRequest?.title ?? L("清空历史？"), isPresented: Binding(get: { clearRequest != nil }, set: { if !$0 { clearRequest = nil } }), presenting: clearRequest) { request in
             Button(L("取消"), role: .cancel) {}
-            Button(L("清空"), role: .destructive) { state.clear(includeFavorites: request.includeFavorites) }
+            Button(L("清空"), role: .destructive) { state.clear(includePinned: request.includePinned) }
         } message: { request in Text(request.explanation) }
     }
 

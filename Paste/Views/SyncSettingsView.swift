@@ -55,7 +55,7 @@ struct SyncSettingsView: View {
         .alert(L("清空 iCloud 同步数据？"), isPresented: $clear) {
             Button(L("取消"), role: .cancel) {}
             Button(L("清空"), role: .destructive) { sync.clearCloud() }
-        } message: { Text(L("将删除此 Apple 账户的云端历史、版本和分类信息，并在设备重新连接时移除对应同步记录。仅本地记录保留。此操作无法撤销。")) }
+        } message: { Text(L("将清空此 Apple 账户的云端历史、版本和分类信息。各设备重新连接时会保留本机收藏和仅本地记录，移除其他同步记录。此操作无法撤销。")) }
         .sheet(isPresented: $versions) { SyncVersionsView(sync: sync) }
     }
 }

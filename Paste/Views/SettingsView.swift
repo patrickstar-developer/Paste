@@ -66,7 +66,7 @@ struct SettingsView: View {
         } message: { request in Text(L("将清理 \(request.removalCount) 条普通历史。收藏、分类板中的内容和原文件保留。")) }
         .alert(clearRequest?.title ?? L("删除历史？"), isPresented: Binding(get: { clearRequest != nil }, set: { if !$0 { clearRequest = nil } }), presenting: clearRequest) { request in
             Button(L("取消"), role: .cancel) {}
-            Button(L("删除"), role: .destructive) { state.clear(includeFavorites: request.includeFavorites) }
+            Button(L("删除"), role: .destructive) { state.clear(includePinned: request.includePinned) }
         } message: { request in Text(request.explanation) }
         .alert(L("重置键盘快捷键？"), isPresented: $resetShortcuts) {
             Button(L("取消"), role: .cancel) {}
@@ -118,9 +118,10 @@ struct SettingsView: View {
                 HStack {
                     Spacer()
                     Menu(L("删除历史…")) {
-                        Button(L("删除普通历史…")) { clearRequest = ClearHistoryRequest(includeFavorites: false) }
-                        Button(L("删除全部历史…")) { clearRequest = ClearHistoryRequest(includeFavorites: true) }
-                    }.fixedSize().disabled(!state.isReady)
+                        Button(L("删除普通历史…")) { clearRequest = ClearHistoryRequest(includePinned: false) }
+                            .disabled(state.entries.allSatisfy(\.isProtected))
+                        Button(L("删除未收藏记录…")) { clearRequest = ClearHistoryRequest(includePinned: true) }
+                    }.fixedSize().disabled(!state.isReady || state.entries.allSatisfy(\.isFavorite))
                 }
             }
             DisclosureGroup(L("面板外观")) { appearance.padding(.top, 12) }

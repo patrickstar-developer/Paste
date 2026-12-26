@@ -19,7 +19,7 @@ import Testing
         _ = try await repo.pin(second, to: board.id, before: first)
         snapshot = try await repo.updatePolicy(HistoryPolicy(retentionDays: 1))
         #expect(snapshot.entries.count == 2)
-        snapshot = try await repo.clear(includeFavorites: false)
+        snapshot = try await repo.clear(includePinned: false)
         #expect(snapshot.entries.count == 2)
         #expect(snapshot.pinboards.first?.order == [second, first])
         let restored = HistoryRepository(directory: directory)

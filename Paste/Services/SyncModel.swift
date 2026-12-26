@@ -151,11 +151,14 @@ struct SyncLedger: Codable, Sendable {
         let ordered = operations.values.sorted(by: SyncOperation.precedes)
         let deleted = Set(ordered.filter(\.deleted).map(\.entityID))
         let removedBoards = Set(ordered.filter(\.boardDeleted).map(\.entityID))
-        var entries = Dictionary(uniqueKeysWithValues: local.filter { !deleted.contains($0.id) }.map { ($0.id, $0) })
+        // Resolve favorite changes before honoring remote deletes. Only protect existing
+        // local favorites, never reconstruct a previously deleted item from its history.
+        let localFavorites = Set(local.filter(\.isFavorite).map(\.id))
+        var entries = Dictionary(uniqueKeysWithValues: local.map { ($0.id, $0) })
         var boards = Dictionary(uniqueKeysWithValues: localBoards.filter { !removedBoards.contains($0.id) }.map { ($0.id, $0) })
         var order = localBoards.map(\.id)
         for op in ordered {
-            if let source = op.entry, !deleted.contains(op.entityID) {
+            if let source = op.entry, !deleted.contains(op.entityID) || localFavorites.contains(op.entityID) {
                 // The first content operation supplies a complete base; patches merge by field.
                 guard let base = entries[op.entityID] ?? ordered.first(where: { $0.entityID == op.entityID && $0.fields.contains("content") })?.entry else { continue }
                 var value = base
@@ -188,6 +191,7 @@ struct SyncLedger: Codable, Sendable {
             }
             if let value = op.boardOrder { order = value }
         }
+        for id in deleted where entries[id]?.isFavorite != true { entries[id] = nil }
         // A record page can arrive before its board page. The journal keeps the relationship;
         // only the current UI projection filters dangling references.
         let boardIDs = Set(boards.values.filter { $0.rule == nil }.map(\.id))

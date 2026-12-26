@@ -113,7 +113,7 @@
 "分类板名称" = "Pinboard Name";
 "删除" = "Delete";
 "删除 / 预览" = "Delete / Preview";
-"删除全部历史…" = "Delete All History…";
+"删除未收藏记录…" = "Delete Non-Favorites…";
 "删除分类板" = "Delete Pinboard";
 "删除分类板…" = "Delete Pinboard…";
 "删除分类板？" = "Delete this pinboard?";
@@ -185,7 +185,7 @@
 "已复制，目标应用已退出，已取消自动粘贴。" = "Copied. The target app quit. Automatic paste cancelled.";
 "已复制，辅助功能权限已变化，请手动粘贴。" = "Copied. Accessibility permission changed. Please paste manually.";
 "已暂停" = "Paused";
-"已清空全部历史。原文件未被删除。" = "All history cleared. Original files are kept.";
+"已清空未收藏记录，收藏和原文件已保留。" = "Non-favorites cleared. Favorites and original files were kept.";
 "已清空普通历史，收藏、分类板内容和原文件已保留。" = "Unpinned history cleared. Favorites, pinned items and original files are kept.";
 "帮助" = "Help";
 "帮助中心" = "Help Center";
@@ -208,7 +208,7 @@
 "忽略瞬时内容" = "Ignore Transient Content";
 "恢复记录" = "Resume Recording";
 "恢复默认值" = "Restore Defaults";
-"所有历史、收藏和分类板中的记录将被删除。原文件不受影响，此操作无法撤销。" = "All history, favorites and pinned items will be deleted. Original files are kept. This can't be undone.";
+"所有未收藏的记录都将删除，包括固定在分类板中的记录。收藏和原文件会保留。此操作无法撤销。" = "All non-favorites will be deleted, including pinned items. Favorites and original files will be kept. This cannot be undone.";
 "打开剪贴板" = "Open Clipboard";
 "打开原图" = "Open Original Image";
 "打开系统设置" = "Open System Settings";
@@ -272,8 +272,8 @@
 "深色" = "Dark";
 "添加忽略的应用" = "Add Excluded App";
 "清空" = "Clear";
-"清空全部历史…" = "Clear All History…";
-"清空全部历史？" = "Clear all history?";
+"清空未收藏记录…" = "Clear Non-Favorites…";
+"清空未收藏记录？" = "Clear all non-favorites?";
 "清空历史？" = "Clear history?";
 "清空普通历史…" = "Clear Unpinned History…";
 "清空普通历史？" = "Clear unpinned history?";
@@ -383,7 +383,7 @@
 "使用当前账户" = "Use Current Account";
 "旧账户内容保留在本机，待同步任务存入隔离备份，不会上传到新账户。之后新保存的内容参与新账户同步。" = "Previous account content stays local. Pending changes are backed up separately and won't upload to the new account. New items will sync with the new account.";
 "清空 iCloud 同步数据？" = "Clear iCloud sync data?";
-"将删除此 Apple 账户的云端历史、版本和分类信息，并在设备重新连接时移除对应同步记录。仅本地记录保留。此操作无法撤销。" = "Cloud history, versions and pinboards for this Apple Account will be deleted. Synced records will be removed when devices reconnect. Local-only items stay. This can't be undone.";
+"将清空此 Apple 账户的云端历史、版本和分类信息。各设备重新连接时会保留本机收藏和仅本地记录，移除其他同步记录。此操作无法撤销。" = "Cloud history, versions and pinboards for this Apple Account will be deleted. When devices reconnect, each keeps its favorites and local-only items and removes other synced items. This cannot be undone.";
 "文本版本与冲突" = "Text Versions & Conflicts";
 "并发文本修改保留可恢复的版本。恢复会新建一条记录，原版本仍然保留。" = "Concurrent text edits keep recoverable versions. Restoring creates a new item and keeps the original version.";
 "恢复为新记录" = "Restore as New Item";
@@ -431,5 +431,5 @@
 "新建分类板" = "New Pinboard";
 "选择 / 预览" = "Select / Preview";
 "粘贴 / 关闭" = "Paste / Close";
-"已保存到收藏，不会随时间自动清理。" = "Saved to Favorites; won't auto-expire.";
+"已保存到收藏。删除前请先取消收藏。" = "Saved to Favorites. Remove from Favorites before deleting.";
 "已移出收藏。" = "Removed from Favorites.";

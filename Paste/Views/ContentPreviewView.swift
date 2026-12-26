@@ -65,7 +65,7 @@ struct ContentPreviewView: View {
                     if entry.kind == .image {
                         Button(L("打开原图")) { NSWorkspace.shared.open(state.repository.imageURL(for: entry.id)) }.disabled(image == nil)
                     }
-                    Button(L("删除记录"), role: .destructive) { state.remove(entry) }
+                    Button(L("删除记录"), role: .destructive) { state.remove(entry) }.disabled(entry.isFavorite)
                     Button(L("复制")) { state.copy(entry) }.disabled(state.isCopying || !missingFiles.isEmpty)
                     Button(L("粘贴")) { state.paste(entry) }.disabled(state.isCopying || !missingFiles.isEmpty)
                 }.padding(16)

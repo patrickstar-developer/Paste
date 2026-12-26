@@ -268,7 +268,7 @@ enum NativeUITest {
         state.applyPolicy(HistoryPolicy())
         await state.waitForPendingOperations()
         panel.makeKeyAndOrderFront(nil)
-        state.clearRequest = ClearHistoryRequest(includeFavorites: true)
+        state.clearRequest = ClearHistoryRequest(includePinned: true)
         try await Task.sleep(for: .milliseconds(200))
         expect(panel.attachedSheet != nil, "clear requires confirmation sheet")
         state.clearRequest = nil
@@ -287,12 +287,17 @@ enum NativeUITest {
         await state.waitForPendingOperations()
         state.favoritesOnly = true; state.contentFilter = "all"
         expect(state.filteredEntries.count == 1 && state.filteredEntries[0].isFavorite, "favorite filter")
-        state.clear(includeFavorites: false)
+        state.clear(includePinned: false)
         await state.waitForPendingOperations()
         expect(state.entries.count == 1 && state.entries[0].isFavorite, "clear protects favorites")
-        state.clear(includeFavorites: true)
+        state.clear(includePinned: true)
         await state.waitForPendingOperations()
-        expect(state.entries.isEmpty, "clear all")
+        expect(state.entries.count == 1 && state.selectedEntry?.isFavorite == true, "clear including pinned items keeps favorites")
+        if let item = state.selectedEntry { state.toggleFavorite(item) }
+        await state.waitForPendingOperations()
+        state.clear(includePinned: true)
+        await state.waitForPendingOperations()
+        expect(state.entries.isEmpty, "clearing after unfavorite removes the item")
         state.favoritesOnly = false; state.isPaused = true
         try await Task.sleep(for: .milliseconds(100))
         try render(panel, to: output.appendingPathComponent("empty-paused.png"))
@@ -301,7 +306,7 @@ enum NativeUITest {
         failures += try await checkRecognition(output: output)
         failures += try await NativeSettingsTest.run()
         failures += try await checkPanelInteractions(output: output)
-        let report: [String: Any] = ["passed": failures.isEmpty, "failures": failures, "fixtureOnly": true, "checks": 168, "language": L10n.language, "rightToLeft": L10n.isRTL, "screens": NSScreen.screens.count, "accessibilityGranted": state.accessibilityGranted]
+        let report: [String: Any] = ["passed": failures.isEmpty, "failures": failures, "fixtureOnly": true, "checks": 170, "language": L10n.language, "rightToLeft": L10n.isRTL, "screens": NSScreen.screens.count, "accessibilityGranted": state.accessibilityGranted]
         let data = try JSONSerialization.data(withJSONObject: report, options: [.prettyPrinted, .sortedKeys])
         try data.write(to: output.appendingPathComponent("verification.json"))
         print(String(data: data, encoding: .utf8)!)
@@ -709,7 +714,10 @@ enum NativeUITest {
             let favoriteHandled = controller.handleKey(saveEvent())
             try await waitForSearch()
             let savedEntry = state.entries.first { $0.id == favoriteTargetID }
-            expect(favoriteHandled && savedEntry?.isFavorite == true && savedEntry?.isProtected == true && controller.panel.isVisible && state.message == L("已保存到收藏，不会随时间自动清理。"), "command S saves selected card to protected favorites with feedback")
+            expect(favoriteHandled && savedEntry?.isFavorite == true && savedEntry?.isProtected == true && controller.panel.isVisible && state.message == L("已保存到收藏。删除前请先取消收藏。"), "command S saves selected card to protected favorites with feedback")
+            let blockedDelete = controller.handleKey(deletionEvent())
+            try await waitForSearch()
+            expect(blockedDelete && state.selectedEntry?.id == favoriteTargetID && state.selectedEntry?.isFavorite == true, "command delete preserves favorites in history")
             let repeatHandled = controller.handleKey(saveEvent(repeatKey: true))
             try await waitForSearch()
             expect(repeatHandled && state.entries.first(where: { $0.id == favoriteTargetID })?.isFavorite == true, "held command S does not immediately undo favorite")

@@ -154,10 +154,22 @@ actor HistoryRepository {
         return try commit(visible, ledger: ledger)
     }
 
-    func remove(_ id: UUID) throws -> HistorySnapshot { try commit(entries.filter { $0.id != id }, explicitDeletes: [id]) }
-    func clear(includeFavorites: Bool) throws -> HistorySnapshot {
-        let removed = entries.filter { includeFavorites || !$0.isProtected }
-        return try commit(entries.filter { !removed.contains($0) }, explicitDeletes: Set(removed.map(\.id)))
+    func remove(_ id: UUID) throws -> HistorySnapshot {
+        try deleteEntries { $0.id == id }
+    }
+
+    func clear(includePinned: Bool) throws -> HistorySnapshot {
+        try deleteEntries { includePinned || !$0.isProtected }
+    }
+
+    private func deleteEntries(where matches: (ClipboardEntry) -> Bool) throws -> HistorySnapshot {
+        guard loaded else { throw HistoryFailure.notLoaded }
+        // Recheck the persisted favorite flag after any queued writes, before recording sync deletes.
+        let removed = Set(entries.filter { !$0.isFavorite && matches($0) }.map(\.id))
+        guard !removed.isEmpty else {
+            return HistorySnapshot(entries: entries, revision: revision, policy: currentPolicy, pinboards: pinboards)
+        }
+        return try commit(entries.filter { !removed.contains($0.id) }, explicitDeletes: removed)
     }
     func enforce(_ override: HistoryPolicy? = nil, now: Date = Date()) throws -> HistorySnapshot {
         let policy = override ?? currentPolicy
@@ -305,8 +317,8 @@ actor HistoryRepository {
         var values = entries
         var boards = pinboards
         if let previous = next.generation, previous != generation {
-            // Cloud reset wins over all work created in the old generation, including offline edits.
-            values.removeAll { next.eligible.contains($0.id) }
+            // Keep favorites locally without re-enrolling them in the new cloud generation.
+            values.removeAll { !$0.isFavorite && next.eligible.contains($0.id) }
             let syncedBoards = Set(next.operations.values.compactMap { $0.board?.id })
             boards.removeAll { syncedBoards.contains($0.id) }
             values = values.map { value in var item = value; item.pinboardIDs?.removeAll { syncedBoards.contains($0) }; return item }

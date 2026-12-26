@@ -49,10 +49,49 @@ private func capture(_ content: CapturedContent, date: Date = Date(), source: St
         let source = try #require(CGImageSourceCreateWithData(thumbnail as CFData, nil))
         let cg = try #require(CGImageSourceCreateImageAtIndex(source, 0, nil))
         #expect(max(cg.width, cg.height) <= 480)
-        _ = try await restarted.clear(includeFavorites: true)
+        _ = try await restarted.clear(includePinned: true)
         #expect(!FileManager.default.fileExists(atPath: repository.imageURL(for: image.id).path))
         #expect(!FileManager.default.fileExists(atPath: repository.imageURL(for: image.id, thumbnail: true).path))
         #expect(try String(contentsOf: sourceFile, encoding: .utf8) == "保持原样")
+    }
+
+    @Test func favoritesSurviveIndividualAndBulkDeletionAndRestart() async throws {
+        let dir = try temporaryHistory()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let repo = HistoryRepository(directory: dir)
+        let policy = HistoryPolicy()
+        _ = try await repo.load(policy: policy)
+        let board = Pinboard(name: "Pinned")
+        _ = try await repo.savePinboard(board)
+        var favorites = Set<UUID>()
+        for content in [CapturedContent.text("Keep"), .text("https://example.org"), .files(["/tmp/example"]), .image(try examplePNG())] {
+            let item = try await repo.insert(capture(content)).entries[0]
+            favorites.insert(item.id)
+            _ = try await repo.pin(item.id, to: board.id)
+            _ = try await repo.toggleFavorite(item.id)
+            let result = try await repo.remove(item.id)
+            #expect(result.entries.contains { $0.id == item.id && $0.isFavorite })
+        }
+        let pinned = try await repo.insert(capture(.text("Pinned only"))).entries[0]
+        _ = try await repo.pin(pinned.id, to: board.id)
+        _ = try await repo.insert(capture(.text("Ordinary")))
+        let first = try await repo.clear(includePinned: false)
+        #expect(Set(first.entries.map(\.id)) == favorites.union([pinned.id]))
+        let cleared = try await repo.clear(includePinned: true)
+        #expect(Set(cleared.pinboards[0].order) == favorites)
+        _ = try await repo.removePinboard(board.id)
+        let restarted = HistoryRepository(directory: dir)
+        let saved = try await restarted.load(policy: policy, now: Date().addingTimeInterval(400 * 86400))
+        #expect(Set(saved.entries.map(\.id)) == favorites)
+        #expect(saved.entries.allSatisfy { $0.isFavorite })
+        let image = try #require(saved.entries.first { $0.kind == .image })
+        for thumbnail in [false, true] {
+            #expect(FileManager.default.fileExists(atPath: restarted.imageURL(for: image.id, thumbnail: thumbnail).path))
+        }
+        _ = try await restarted.toggleFavorite(image.id)
+        let afterDelete = try await restarted.remove(image.id)
+        #expect(!afterDelete.entries.contains { $0.id == image.id })
+        #expect(!FileManager.default.fileExists(atPath: restarted.imageURL(for: image.id).path))
     }
 
     @Test func duplicateMovesToFrontAndKeepsFavorite() async throws {

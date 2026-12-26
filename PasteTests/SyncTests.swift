@@ -208,6 +208,41 @@ struct SyncTests {
         #expect(try await repo.syncLedger().pending.isEmpty)
         #expect(try FileManager.default.contentsOfDirectory(atPath: dir.path).contains { $0.hasPrefix("SyncAccountBackup-") })
     }
+    @Test func favoritesResistRemoteDeletesAndCloudResetWithoutReupload() async throws {
+        let dir = try temporaryHistory()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let a = try await syncRepo(dir.appendingPathComponent("a"), name: "A")
+        let b = try await syncRepo(dir.appendingPathComponent("b"), name: "B")
+        let item = try await a.insert(syncCapture("Keep")).entries[0]
+        _ = try await deliver(a, b)
+        _ = try await a.toggleFavorite(item.id)
+        _ = try await a.remove(item.id)
+        _ = try await a.clear(includePinned: true)
+        let pending = try await a.syncPending(account: "A", generation: "g1")
+        #expect(!pending.contains { $0.operation.deleted })
+        _ = try await b.remove(item.id)
+        let merged = try await deliver(b, a)
+        #expect(merged.entries.contains { $0.id == item.id && $0.isFavorite })
+        let reset = try await a.bindSyncAccount("A", generation: "g2")
+        #expect(reset.entries.contains { $0.id == item.id && $0.isFavorite })
+        let ledger = try await a.syncLedger()
+        #expect(ledger.pending.isEmpty && !ledger.eligible.contains(item.id))
+    }
+
+    @Test func explicitUnfavoriteThenDeleteStillSyncs() async throws {
+        let dir = try temporaryHistory()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let a = try await syncRepo(dir.appendingPathComponent("a"), name: "A")
+        let b = try await syncRepo(dir.appendingPathComponent("b"), name: "B")
+        let item = try await a.insert(syncCapture("Shared")).entries[0]
+        _ = try await a.toggleFavorite(item.id)
+        _ = try await deliver(a, b)
+        _ = try await a.toggleFavorite(item.id)
+        _ = try await a.remove(item.id)
+        let result = try await deliver(a, b)
+        #expect(result.entries.isEmpty)
+    }
+
     @Test func generationResetRejectsOfflineResurrectionAndPreservesLocalOnly() async throws {
         let dir = try temporaryHistory(); defer { try? FileManager.default.removeItem(at: dir) }
         let repo = HistoryRepository(directory: dir)

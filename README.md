@@ -86,7 +86,7 @@ The global **⌘R** shortcut can take precedence over Reload in browsers or Run 
 Paste saves history in `~/Library/Application Support/Paste/`. Search and content recognition run on your Mac. Paste recognizes commands from copied text and never runs them or reads your shell history.
 
 - **Control capture.** Pause recording from the menu bar or exclude apps in Privacy settings. Link previews are off by default. Enabling them allows Paste to contact the linked sites.
-- **Choose what stays.** Ordinary history defaults to 30 days and commands to 365 days. Both share the item and storage limits. Favorites and manually pinned items are protected from automatic cleanup. Adjust limits in **Settings → General → Advanced Storage Settings**.
+- **Choose what stays.** Ordinary history defaults to 30 days and commands to 365 days. Both share the item and storage limits. Favorites and manually pinned items are protected from automatic cleanup. Clearing history always keeps favorites. Remove an item from Favorites with **⌘S** before deleting it. Adjust limits in **Settings → General → Advanced Storage Settings**.
 - **Keep your files in place.** Paste stores file references. Removing a clip leaves the original file intact.
 - **Use iCloud on a configured build.** Sync requires Apple signing and a CloudKit container. On configured builds, sync is on by default for new eligible items, including commands. Older history requires an explicit merge. File paths stay local. See the [iCloud setup guide](Docs/ICLOUD_SYNC_SETUP.md).
 

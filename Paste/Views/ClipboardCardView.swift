@@ -66,7 +66,7 @@ struct ClipboardCardView: View {
             Divider()
             if entry.kind == .text || entry.kind == .link { Button(L("编辑…")) { state.textEditor = TextEditRequest(entryID: entry.id, text: entry.text) } }
             Button(L("重命名…")) { state.renameEntry = entry }
-            Button(L("删除"), role: .destructive) { state.remove(entry) }
+            Button(L("删除"), role: .destructive) { state.remove(entry) }.disabled(entry.isFavorite)
             Divider()
             Menu(L("固定到")) {
                 Button(entry.isFavorite ? L("移出收藏") : L("收藏")) { state.toggleFavorite(entry) }

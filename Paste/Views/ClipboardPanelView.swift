@@ -63,7 +63,7 @@ struct ClipboardPanelView: View {
             return PanelDeletion(title: L("删除分类板？"), explanation: L("分类板中的内容会留在历史中，之后遵循历史保留设置。"), actionTitle: L("删除分类板"), action: { state.removePinboard(board) })
         }
         if let request = state.clearRequest {
-            return PanelDeletion(title: request.title, explanation: request.explanation, actionTitle: L("清空"), action: { state.clear(includeFavorites: request.includeFavorites) })
+            return PanelDeletion(title: request.title, explanation: request.explanation, actionTitle: L("清空"), action: { state.clear(includePinned: request.includePinned) })
         }
         return nil
     }

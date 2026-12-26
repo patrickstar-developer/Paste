@@ -524,22 +524,27 @@ final class AppState: ObservableObject {
         submit({ [repository] in try await repository.toggleFavorite(entry.id) }, onSuccess: { [weak self] in
             guard feedback, let self else { return }
             self.playFeedback()
-            self.message = willFavorite ? L("已保存到收藏，不会随时间自动清理。") : L("已移出收藏。")
+            self.message = willFavorite ? L("已保存到收藏。删除前请先取消收藏。") : L("已移出收藏。")
         })
     }
     func remove(_ entry: ClipboardEntry) {
-        guard removingIDs.insert(entry.id).inserted else { return }
+        guard !entry.isFavorite, removingIDs.insert(entry.id).inserted else { return }
         if selectedID == entry.id, let index = filteredEntries.firstIndex(where: { $0.id == entry.id }) {
             removalSelection = (entry.id, Array(filteredEntries.dropFirst(index + 1).map(\.id)) + filteredEntries.prefix(index).reversed().map(\.id))
         }
         submit({ [repository] in try await repository.remove(entry.id) }, onFailure: { [weak self] _ in
             self?.removingIDs.remove(entry.id)
             if self?.removalSelection?.id == entry.id { self?.removalSelection = nil }
-        }, onSuccess: { [weak self] in self?.removingIDs.remove(entry.id) })
+        }, onSuccess: { [weak self] in
+            self?.removingIDs.remove(entry.id)
+            if self?.removalSelection?.id == entry.id, self?.entries.contains(where: { $0.id == entry.id }) == true {
+                self?.removalSelection = nil
+            }
+        })
     }
-    func clear(includeFavorites: Bool) {
-        submit({ [repository] in try await repository.clear(includeFavorites: includeFavorites) }, onSuccess: { [weak self] in
-            self?.settingsMessage = includeFavorites ? L("已清空全部历史。原文件未被删除。") : L("已清空普通历史，收藏、分类板内容和原文件已保留。")
+    func clear(includePinned: Bool) {
+        submit({ [repository] in try await repository.clear(includePinned: includePinned) }, onSuccess: { [weak self] in
+            self?.settingsMessage = includePinned ? L("已清空未收藏记录，收藏和原文件已保留。") : L("已清空普通历史，收藏、分类板内容和原文件已保留。")
         })
     }
     func cleanExpired() {
@@ -718,11 +723,11 @@ final class AppState: ObservableObject {
 }
 
 struct ClearHistoryRequest: Identifiable {
-    let includeFavorites: Bool
-    var id: Bool { includeFavorites }
-    var title: String { includeFavorites ? L("清空全部历史？") : L("清空普通历史？") }
+    let includePinned: Bool
+    var id: Bool { includePinned }
+    var title: String { includePinned ? L("清空未收藏记录？") : L("清空普通历史？") }
     var explanation: String {
-        (includeFavorites ? L("所有历史、收藏和分类板中的记录将被删除。原文件不受影响，此操作无法撤销。") : L("未收藏且未固定的历史记录将被删除。收藏、分类板内容和原文件会保留，此操作无法撤销。")) + "\n" + L("已参与同步的记录也会从其他设备删除。")
+        (includePinned ? L("所有未收藏的记录都将删除，包括固定在分类板中的记录。收藏和原文件会保留。此操作无法撤销。") : L("未收藏且未固定的历史记录将被删除。收藏、分类板内容和原文件会保留，此操作无法撤销。")) + "\n" + L("已参与同步的记录也会从其他设备删除。")
     }
 }
 
