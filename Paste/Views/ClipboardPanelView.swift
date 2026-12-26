@@ -13,7 +13,9 @@ struct ClipboardPanelView: View {
         GeometryReader { geometry in
             VStack(spacing: 0) {
                 toolbar(width: geometry.size.width)
-                if state.filteredEntries.isEmpty {
+                if state.filteredEntries.isEmpty && state.isSearching {
+                    Spacer()
+                } else if state.filteredEntries.isEmpty {
                     emptyState.frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
                     ScrollViewReader { proxy in
@@ -29,6 +31,8 @@ struct ClipboardPanelView: View {
                             else { withAnimation(.easeOut(duration: 0.16)) { proxy.scrollTo(id) } }
                         }
                     }
+                    // Reset the scroll offset even when both tabs start with the same card.
+                    .id(selectedBoardAnchor)
                 }
             }
             .overlay(alignment: .bottom) {

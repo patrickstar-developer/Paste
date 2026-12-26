@@ -38,10 +38,14 @@ final class AppState: ObservableObject {
     @Published var searchFocused = false
     @Published var showQuickNumbers = false
     @Published var query = "" { didSet { refreshSearch(debounce: true) } }
-    @Published var favoritesOnly = false { didSet { refreshSearch() } }
+    @Published var favoritesOnly = false {
+        didSet { refreshSearch(resetSelection: scope == .history && favoritesOnly != oldValue) }
+    }
     @Published private(set) var pinboards: [Pinboard] = []
     private enum Scope: Equatable { case history, commands, board(UUID) }
-    @Published private var scope = Scope.history { didSet { refreshSearch() } }
+    @Published private var scope = Scope.history {
+        didSet { refreshSearch(resetSelection: scope != oldValue) }
+    }
     var selectedPinboardID: UUID? {
         if case .board(let id) = scope { return id }
         return nil
@@ -243,7 +247,9 @@ final class AppState: ObservableObject {
     var selectedEntry: ClipboardEntry? { filteredEntries.first { $0.id == selectedID } }
     var previewEntry: ClipboardEntry? { entries.first { $0.id == previewID } }
 
-    private func refreshSearch(debounce: Bool = false) {
+    private func refreshSearch(debounce: Bool = false, resetSelection: Bool = false) {
+        // A card shared by two tabs must not carry its selection into the new list.
+        if resetSelection { selectedID = nil }
         searchGeneration += 1
         let generation = searchGeneration
         searchTask?.cancel()
@@ -279,6 +285,8 @@ final class AppState: ObservableObject {
             return
         }
         isSearching = true
+        // Keep navigation from selecting an old card while the new tab is filtering.
+        if resetSelection { filteredEntries = [] }
         searchTask = Task { [weak self] in
             if debounce { try? await Task.sleep(for: .milliseconds(100)) }
             guard !Task.isCancelled else { return }

@@ -111,7 +111,7 @@ enum NativeUITest {
         state.removePinboard(inlineBoard); await state.waitForPendingOperations()
         let boardFixture = Pinboard(name: "常用片段", color: "purple")
         state.savePinboard(boardFixture); await state.waitForPendingOperations()
-        expect(state.selectedPinboardID == boardFixture.id && state.filteredEntries.isEmpty, "new board selects empty scope")
+        expect(state.selectedPinboardID == boardFixture.id && state.filteredEntries.isEmpty && state.selectedID == nil, "empty board clears selection")
         let fixtureEntry = state.entries.first!
         state.pin(fixtureEntry, to: boardFixture); await state.waitForPendingOperations()
         expect(state.filteredEntries.map(\.id) == [fixtureEntry.id], "pinned card appears in board")
@@ -138,8 +138,13 @@ enum NativeUITest {
         state.sourceFilter = nil; state.dateFilter = "yesterday"
         expect(state.filteredEntries.isEmpty, "date filter composes with board scope")
         state.dateFilter = "anyTime"
+        state.selectedID = fixtureEntry.id
         state.cycleScope(by: 1)
-        expect(state.selectedPinboardID == nil, "keyboard scope cycling wraps to history")
+        expect(state.selectedPinboardID == nil && state.selectedID == newText.id, "keyboard wrap selects first history card despite overlapping entries")
+        state.selectedID = fixtureEntry.id
+        state.selectScope(boardFixture.id)
+        expect(state.selectedID == newText.id, "opening a pinboard selects its first ordered card")
+        state.selectScope()
         state.removePinboard(boardFixture); await state.waitForPendingOperations()
         expect(state.entries.contains { $0.id == newText.id } && state.pinboards.isEmpty, "deleting board keeps clipboard items")
         state.remove(newText); await state.waitForPendingOperations(); state.beginBrowsing()
@@ -296,7 +301,7 @@ enum NativeUITest {
         failures += try await checkRecognition(output: output)
         failures += try await NativeSettingsTest.run()
         failures += try await checkPanelInteractions(output: output)
-        let report: [String: Any] = ["passed": failures.isEmpty, "failures": failures, "fixtureOnly": true, "checks": 162, "language": L10n.language, "rightToLeft": L10n.isRTL, "screens": NSScreen.screens.count, "accessibilityGranted": state.accessibilityGranted]
+        let report: [String: Any] = ["passed": failures.isEmpty, "failures": failures, "fixtureOnly": true, "checks": 168, "language": L10n.language, "rightToLeft": L10n.isRTL, "screens": NSScreen.screens.count, "accessibilityGranted": state.accessibilityGranted]
         let data = try JSONSerialization.data(withJSONObject: report, options: [.prettyPrinted, .sortedKeys])
         try data.write(to: output.appendingPathComponent("verification.json"))
         print(String(data: data, encoding: .utf8)!)
@@ -334,8 +339,34 @@ enum NativeUITest {
         layout.orderFront(nil)
         try await Task.sleep(for: .milliseconds(200))
         try render(layout, to: output.appendingPathComponent("board-strip-layout.png")); layout.close()
+        for i in 0..<7 {
+            state.receive(ClipboardCapture(content: .text("Card \(i)"), source: CaptureSource(name: "Tabs", bundleID: nil)))
+        }
+        await state.waitForPendingOperations()
+        for entry in state.entries { state.toggleFavorite(entry) }
+        await state.waitForPendingOperations()
+        state.beginBrowsing()
+        try await Task.sleep(for: .milliseconds(200))
+        if let cards = cardScrollView(in: root), let content = cards.documentView {
+            let end = L10n.isRTL ? content.bounds.minX : content.bounds.maxX - cards.contentView.bounds.width
+            cards.contentView.scroll(to: NSPoint(x: end, y: 0))
+            cards.reflectScrolledClipView(cards.contentView)
+            expect(content.bounds.width > cards.contentView.bounds.width + ClipboardCardView.size, "fixture overflows by at least one card")
+        } else { failures.append("history card strip missing") }
+        let firstID = state.selectedID
         state.selectScope(favorites: true)
         try await Task.sleep(for: .milliseconds(200))
+        if let cards = cardScrollView(in: root), let content = cards.documentView {
+            let visible = cards.contentView.bounds
+            let atStart = L10n.isRTL ? visible.maxX >= content.bounds.maxX - 1 : visible.minX <= content.bounds.minX + 1
+            expect(atStart && firstID != nil && state.selectedID == firstID, "new tab reveals the first card even if its ID is unchanged")
+        } else { failures.append("favorites card strip missing") }
+        state.moveSelection(by: 2)
+        state.selectScope()
+        expect(state.selectedID == firstID, "leaving favorites returns to the first history card")
+        state.moveSelection(by: 2)
+        state.selectScope(favorites: true)
+        expect(state.selectedID == firstID, "favorites selects the first card rather than a shared selection")
         expect(document.bounds.width <= scroll.contentView.bounds.width + 1, "favorites scope width includes all spacing")
         state.selectScope()
         for index in 1...8 { state.savePinboard(Pinboard(name: "分类板 \(index) — Saved snippets")); await state.waitForPendingOperations() }
@@ -407,9 +438,11 @@ enum NativeUITest {
         controller.show(animated: false)
         try await Task.sleep(for: .milliseconds(200))
         try render(controller.panel, to: output.appendingPathComponent("recognition-cards.png"))
+        state.selectedID = state.entries.first { $0.text == "git status" }?.id
         state.cycleScope(by: 1)
         for _ in 0..<50 { if !state.isSearching { break }; try await Task.sleep(for: .milliseconds(20)) }
         expect(state.commandsOnly && state.filteredEntries.count == 3, "commands follows history and includes existing commands")
+        expect(state.selectedEntry?.text == samples[7], "asynchronous commands tab selects its first result")
         try await Task.sleep(for: .milliseconds(200))
         try render(controller.panel, to: output.appendingPathComponent("commands.png"))
         if let command = state.filteredEntries.first(where: { $0.text == samples[7] }) {
