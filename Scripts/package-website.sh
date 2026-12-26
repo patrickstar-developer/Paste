@@ -16,7 +16,9 @@ trap 'rm -rf "$scratch"' EXIT
 ditto -x -k "$package/Paste.zip" "$scratch"
 app="$scratch/Paste.app"
 codesign --verify --deep --strict "$app"
-lipo "$app/Contents/MacOS/Paste" -verify_arch arm64 x86_64
+for arch in arm64 x86_64; do
+    lipo "$app/Contents/MacOS/Paste" -verify_arch "$arch"
+done
 version="$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")"
 minimum="$(plutil -extract LSMinimumSystemVersion raw "$app/Contents/Info.plist")"
 [[ "$version" =~ ^[0-9]+(\.[0-9]+)*$ && "$minimum" =~ ^[0-9]+(\.[0-9]+)*$ ]]

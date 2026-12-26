@@ -30,7 +30,9 @@ version="$(plutil -extract CFBundleShortVersionString raw "$plist")"
 build="$(plutil -extract CFBundleVersion raw "$plist")"
 plutil -insert PasteBuildCommit -string "$(git -C "$root" rev-parse --short HEAD)" "$plist"
 plutil -insert PasteBuildDate -string "$(date -u '+%Y-%m-%d %H:%M:%S UTC')" "$plist"
-lipo "$app/Contents/MacOS/Paste" -verify_arch arm64 x86_64
+for arch in arm64 x86_64; do
+    lipo "$app/Contents/MacOS/Paste" -verify_arch "$arch"
+done
 codesign --force --options runtime --timestamp --sign "$identity" "$app"
 codesign --verify --deep --strict --verbose=2 "$app"
 codesign -dv --verbose=4 "$app" 2> "$dest/signature.txt"
