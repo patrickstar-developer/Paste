@@ -180,7 +180,6 @@
 "已复制。启用辅助功能后可直接粘贴；现在可回原应用按 ⌘V。" = "Copied. Enable Accessibility for direct paste, or return to the previous app and press ⌘V.";
 "已复制，%@ 尚未获得焦点，请手动粘贴。" = "Copied. %@ isn't focused yet. Please paste manually.";
 "已复制，%@ 已退出，请在需要的应用中手动粘贴。" = "Copied. %@ has quit. Paste manually in the app you need.";
-"已复制，可回到原应用按 ⌘V 粘贴。" = "Copied. Return to your app and press ⌘V to paste.";
 "已复制，无法切回 %@，请手动粘贴。" = "Copied. Couldn't switch to %@. Please paste manually.";
 "已复制，未找到原应用，请手动切回后按 ⌘V。" = "Copied. Previous app not found. Switch back manually and press ⌘V.";
 "已复制，目标应用已退出，已取消自动粘贴。" = "Copied. The target app quit. Automatic paste cancelled.";

@@ -448,7 +448,7 @@ enum NativeUITest {
         if let command = state.filteredEntries.first(where: { $0.text == samples[7] }) {
             state.copy(command)
             for _ in 0..<50 { if !state.isCopying { break }; try await Task.sleep(for: .milliseconds(20)) }
-            expect(clipboard.string(forType: .string) == samples[7], "command copy preserves flags")
+            expect(clipboard.string(forType: .string) == samples[7] && state.message == nil, "command copy preserves flags without a banner")
             let styled = CodeHighlight.attributed(command.text, size: 13, shell: true)
             let colors = [0, 6, 12].compactMap { styled.attribute(.foregroundColor, at: $0, effectiveRange: nil) as? NSColor }
             expect(styled.string == command.text && Set(colors).count == 3, "tool, verb and option use distinct colors")
@@ -622,13 +622,13 @@ enum NativeUITest {
         expect(!controller.panel.isVisible && !state.searchExpanded && board.string(forType: .string) == state.entries.first?.text, "custom quick paste copies and collapses search")
         state.quickPasteModifier = .command; state.copyOnly = false
         controller.show(animated: false)
-        expect(!state.searchExpanded, "reopened panel keeps search collapsed")
+        expect(!state.searchExpanded && state.message == nil, "reopening after quick copy leaves search collapsed without a banner")
         let copy = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: .command, timestamp: 0, windowNumber: controller.panel.windowNumber, context: nil, characters: "c", charactersIgnoringModifiers: "c", isARepeat: false, keyCode: 8)!
         let selectedText = state.selectedEntry!.text
         let handled = controller.handleKey(copy)
         for _ in 0..<200 { if !state.isCopying { break }; try await Task.sleep(for: .milliseconds(10)) }
         try await Task.sleep(for: .milliseconds(300))
-        expect(handled && !controller.panel.isVisible && board.string(forType: .string) == selectedText, "command C copies selected content before hiding")
+        expect(handled && !controller.panel.isVisible && board.string(forType: .string) == selectedText && state.message == nil, "command C copies and hides without a banner")
         state.receive(ClipboardCapture(content: .files([directory.appendingPathComponent("missing.txt").path]), source: CaptureSource(name: "测试", bundleID: nil)))
         await state.waitForPendingOperations()
         controller.show(animated: false)

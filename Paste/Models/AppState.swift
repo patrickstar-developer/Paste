@@ -619,7 +619,6 @@ final class AppState: ObservableObject {
                 try payload.write(to: self.copyPasteboard)
                 self.monitor?.discardCurrentChange()
                 self.playFeedback()
-                self.message = L("已复制，可回到原应用按 ⌘V 粘贴。")
                 onSuccess?()
             } catch { self.message = error.localizedDescription }
         }
