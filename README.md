@@ -63,6 +63,12 @@ The script produces an ad hoc signed app and ZIP for local use. This build is no
 
 </details>
 
+## Connect an AI client with MCP
+
+Paste 0.2.0 includes a read-only local MCP server. It is off by default. In **Settings → AI / MCP**, enable it and copy the configuration for a trusted stdio client. Call `paste_status` and approve the connection in Paste. Choose Favorites or one manual pinboard for 5, 15, or 60 minutes. Reconnecting requires new approval.
+
+The client can list approved pinboards, search short text and link previews, and request a single item. Each full-text request needs separate confirmation. A preview can contain an entire short item. Sensitive content filters can miss secrets, and clients may send results to cloud models. Review your shared items first. Pause or revoke access in Settings. See the [MCP guide and compatibility tests](Docs/MCP.md).
+
 ## Keyboard shortcuts
 
 | Default | Action |
