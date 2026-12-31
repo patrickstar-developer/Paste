@@ -50,4 +50,4 @@ xcodebuild -project Paste.xcodeproj -scheme Paste -configuration Debug \
 python3 Scripts/test-mcp.py build/mcp-fixture/Build/Products/Debug/Paste.app/Contents/MacOS/Paste
 ```
 
-本机 ad-hoc 签名用于验证 IPC 流程，不代表已完成 Developer ID、强化运行时、公证或分发验收。没有增加 Node、Rust 或第三方 SDK 依赖。
+隔离测试包使用本机 ad-hoc 签名。正式版 [v0.2.0 (5)](https://github.com/patrickstar-developer/Paste/releases/tag/v0.2.0) 从 fa647c4 构建，使用 Developer ID 签名并启用强化运行时。Apple 公证通过，票据已装订。公开下载件与本机 ZIP 逐字节一致，复验双架构签名、票据、Gatekeeper 和四版 stdio 工具发现均通过。没有增加 Node、Rust 或第三方 SDK 依赖。

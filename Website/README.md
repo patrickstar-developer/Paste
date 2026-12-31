@@ -6,8 +6,8 @@ HTML, CSS, JavaScript, favicon, three illustrations and four native screenshots 
 
 ## Publish a new Mac release
 
-The download buttons always use the latest GitHub Release asset named
-`Paste-macOS.zip`. Upload the verified archive unchanged. The existing
+The download buttons use the GitHub Release asset named
+`Paste-macOS.zip` for the displayed version. Upload the verified archive unchanged. The existing
 **Publish macOS release** Action and `package-local.sh` produce ad hoc builds
 and cannot publish a notarized binary from your Mac.
 
@@ -32,8 +32,12 @@ and cannot publish a notarized binary from your Mac.
    status in the notes, and mark the release as latest. Do not run the ad hoc
    workflow for the same tag.
 4. Download the [live ZIP](https://github.com/patrickstar-developer/Paste/releases/latest/download/Paste-macOS.zip)
-   into an empty folder and compare its SHA-256 with the original. Check
-   the Pages deployment and website download button after publishing.
+   into an empty folder and compare its SHA-256 with the original.
+5. Update the fallback version, byte count and checksum in Website/index.html,
+   including the release notes link and signing statement. Push the website
+   change to main and check the Pages deployment and live download buttons.
+   The site uses this verified metadata when the API is offline or stale.
+   Keep the static latest/download links for the offline packaging script.
 
 For offline testing, extract `build/Paste-Website.zip`. That bundle uses the
 packaged ZIP and local metadata. It uses the bundled ribbon wallpaper

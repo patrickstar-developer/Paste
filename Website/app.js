@@ -1,6 +1,9 @@
 const $ = selector => document.querySelector(selector);
 const offline = Boolean(window.pasteRelease);
-let release = window.pasteRelease;
+const published = $('#checksum').dataset;
+let release = window.pasteRelease || (published.version && {
+  version: published.version, bytes: Number(published.bytes), sha256: $('#checksum code').textContent
+});
 let english = false;
 let tab = 'all';
 let selected;
@@ -219,13 +222,21 @@ $('#copyButton').onclick = async () => {
 setTheme(false);
 render();
 
-// The download is a plain link, independent of the public metadata API.
+// Match all links to the displayed digest even when GitHub metadata is unavailable.
 function renderVersion() {
   const platform = 'macOS 14.0+  ·  Apple Silicon & Intel';
   for (const el of document.querySelectorAll('.meta')) {
     el.textContent = release
       ? `v${release.version}  ·  ${platform}  ·  ${(release.bytes / 1e6).toFixed(1)} MB`
       : `${t('最新正式版', 'Latest release')}  ·  ${platform}`;
+  }
+  if (!offline && release) {
+    const releases = 'https://github.com/patrickstar-developer/Paste/releases';
+    for (const link of document.querySelectorAll('a.get')) {
+      link.href = releases + '/download/v' + release.version + '/Paste-macOS.zip';
+    }
+    const notes = $('#releaseNotes');
+    if (notes) notes.href = releases + '/tag/v' + release.version;
   }
   $('#checksum').hidden = !release?.sha256;
   if (release?.sha256) $('#checksum code').textContent = release.sha256;
@@ -236,11 +247,13 @@ async function loadRelease() {
   if (!response.ok) return;
   const latest = await response.json();
   const asset = latest.assets.find(item => item.name === 'Paste-macOS.zip');
-  if (!asset) return;
+  if (!asset || !/^v\d+\.\d+\.\d+$/.test(latest.tag_name)) return;
+  const version = latest.tag_name.slice(1);
+  if (release && version.localeCompare(release.version, 'en', {numeric: true}) <= 0) return;
   release = {
-    version: latest.tag_name.replace(/^v/, ''), bytes: asset.size,
+    version, bytes: asset.size,
     sha256: asset.digest?.match(/^sha256:([a-f0-9]{64})$/i)?.[1]
   };
   renderVersion();
 }
-if (!release) loadRelease().catch(() => { /* Keep the static download links. */ });
+if (!offline) loadRelease().catch(() => { /* Keep the static download links. */ });
