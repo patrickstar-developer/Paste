@@ -8,7 +8,7 @@ struct SettingsView: View {
     @State private var clearRequest: ClearHistoryRequest?
     @State private var resetShortcuts = false
     @State private var selectedExcludedID: String?
-    private let sections = [("general", "gearshape"), ("privacy", "hand.raised"), ("shortcuts", "keyboard")]
+    private let sections = [("general", "gearshape"), ("privacy", "hand.raised"), ("mcp", "lock.shield"), ("shortcuts", "keyboard")]
     private let retentionDays = [1, 7, 30, 365, 0]
 
     var body: some View {
@@ -38,6 +38,7 @@ struct SettingsView: View {
                     VStack(alignment: .leading, spacing: 20) {
                         switch state.settingsSection {
                         case "privacy": privacy
+                        case "mcp": MCPSettingsView(state: state, service: state.mcp)
                         case "shortcuts": keyboard
                         default: general
                         }
@@ -290,7 +291,7 @@ struct PanelPlacementIllustration: View {
     }
 }
 
-private struct SettingsGroup<Content: View>: View {
+struct SettingsGroup<Content: View>: View {
     @ViewBuilder var content: Content
     var body: some View {
         VStack(alignment: .leading, spacing: 10) { content }

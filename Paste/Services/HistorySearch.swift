@@ -24,6 +24,13 @@ private struct SearchDocument: Sendable {
 }
 
 enum HistorySearch {
+    static func matchesVisibleText(_ text: String, query: String) -> Bool {
+        let bytes = SearchDocument.normalized(text)
+        return query.split(whereSeparator: \.isWhitespace).allSatisfy {
+            bytes.range(of: SearchDocument.normalized(String($0))) != nil
+        }
+    }
+
     static func ordered(_ entries: [ClipboardEntry], order: [UUID]?) -> [ClipboardEntry] {
         guard let order else { return entries }
         let index = Dictionary(uniqueKeysWithValues: entries.map { ($0.id, $0) })

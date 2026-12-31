@@ -222,7 +222,7 @@ enum NativeUITest {
         state.previewID = nil
         expect(state.cloudSync.enabled, "iCloud preference defaults on in isolated fixtures")
         expect(state.cloudSync.status == .problem(.configuration) && !state.cloudSync.canOperate, "unsigned fixture reports configuration required without cloud access")
-        for (section, name) in [("general", "settings-general"), ("privacy", "settings-privacy"), ("shortcuts", "settings-keyboard")] {
+        for (section, name) in [("general", "settings-general"), ("privacy", "settings-privacy"), ("mcp", "settings-mcp"), ("shortcuts", "settings-keyboard")] {
             let settings = NativeTestWindow(contentRect: NSRect(origin: .zero, size: SettingsView.size), styleMask: [.titled], backing: .buffered, defer: false)
             settings.isReleasedWhenClosed = false
             settings.contentView = NSHostingView(rootView: SettingsView(state: state, section: section))
