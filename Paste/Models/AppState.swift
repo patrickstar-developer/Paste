@@ -10,8 +10,19 @@ enum PanelPlacement: String, CaseIterable {
 
 @MainActor
 final class AppState: ObservableObject {
+    lazy var mcp = MCPController(state: self, endpoint: mcpEndpoint)
+    var mcpEndpoint = MCPEndpoint()
+    var mcpSource: MCPSource {
+        MCPSource(history: HistorySnapshot(entries: entries, revision: revision, pinboards: pinboards),
+                  excluded: ClipboardMonitor.protectedApplications.union(excludedApplications.map(\.bundleID)))
+    }
+    func isCurrent(_ source: MCPSource) -> Bool {
+        revision == source.history.revision && source.excluded == mcpSource.excluded
+    }
+
     @Published var isPaused = false {
         didSet {
+            if isPaused { mcp.disconnectAll("paused") }
             pauseTimer?.invalidate(); pauseTimer = nil; pauseUntil = nil
             defaults.set(isPaused, forKey: "capturePaused"); monitor?.setPaused(isPaused)
         }
@@ -694,7 +705,23 @@ final class AppState: ObservableObject {
 
     var pendingTransactions: [Task<HistorySnapshot, Error>] { Array(writes.values) }
 
+    func copyMCPConfiguration(toml: Bool) {
+        guard let path = Bundle.main.executablePath,
+              let encoded = try? JSONEncoder().encode(path) else { return }
+        let command = String(decoding: encoded, as: UTF8.self).replacingOccurrences(of: "\\/", with: "/")
+        let config = toml ? "[mcp_servers.paste]\ncommand = \(command)\nargs = [\"--mcp-stdio\"]" :
+            "{\"mcpServers\":{\"paste\":{\"command\":\(command),\"args\":[\"--mcp-stdio\"]}}}"
+        let item = NSPasteboardItem()
+        item.setString(config, forType: .string)
+        item.setString("", forType: .init("org.nspasteboard.TransientType"))
+        copyPasteboard.clearContents()
+        let written = copyPasteboard.writeObjects([item])
+        monitor?.discardCurrentChange()
+        if written { settingsMessage = L("已复制") }
+    }
+
     func stopCapture() {
+        mcp.setEnabled(false)
         cloudSync.stop()
         pauseTimer?.invalidate(); pauseTimer = nil
         stopped = true

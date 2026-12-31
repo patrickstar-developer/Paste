@@ -40,6 +40,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         })
         state.onShowAbout = { [weak self] in self?.showAbout() }
         state.onShowGuide = { [weak self] in self?.showOnboarding() }
+        state.mcp.onRequest = { [weak self] in
+            self?.state.settingsSection = "mcp"
+            self?.showSettings()
+        }
         installStatusItem()
         let isTesting = CommandLine.arguments.contains(where: { ["--smoke-test", "--pipeline-smoke-test", "--ui-smoke-test", "--performance-test"].contains($0) })
         if !isTesting { state.installGlobalShortcut { [weak self] in self?.panelController.toggle() } }
