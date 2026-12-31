@@ -33,7 +33,8 @@ jobs:
           node --check Website/app.js
           mkdir -p _site/assets
           cp Website/{index.html,app.js,styles.css,favicon.svg} _site/
-          cp Website/assets/{ribbon,lake}.svg _site/assets/
+          cp Website/assets/{ribbon,lake,dawn}.svg _site/assets/
+          cp Website/assets/{panel-search,panel-commands,preview-color,preview-json}.png _site/assets/
       - uses: actions/upload-pages-artifact@v5
         with:
           name: ${{ env.PAGES_ARTIFACT }}

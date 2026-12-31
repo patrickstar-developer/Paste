@@ -2,7 +2,7 @@
 
 GitHub Pages serves [the website](https://patrickstar-developer.github.io/Paste/) from
 the Pages workflow. Changes to Website on main deploy automatically. Only the
-HTML, CSS, JavaScript, favicon and two illustrations are published.
+HTML, CSS, JavaScript, favicon, three illustrations and four native screenshots are published.
 
 ## Publish a new Mac release
 
@@ -36,4 +36,5 @@ and cannot publish a notarized binary from your Mac.
    the Pages deployment and website download button after publishing.
 
 For offline testing, extract `build/Paste-Website.zip`. That bundle uses the
-packaged ZIP and local metadata. Keep build products out of Git and Pages.
+packaged ZIP and local metadata. It uses the bundled ribbon wallpaper
+and omits the online screenshot gallery. Keep build products out of Git and Pages.
